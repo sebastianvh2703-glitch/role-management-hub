@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application structure
+
+- Keep route files as page shells with page-specific metadata; place agenda and account workflows in focused React modules under `src/components/`, and access private records through the generated Cloud client with row-level policies so each person can only reach their own data.
