@@ -300,10 +300,10 @@ export function AgendaWorkspace() {
     const theme = profile && isThemeMode(profile.theme) ? profile.theme : "light";
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.classList.toggle("colorblind", theme === "colorblind");
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset["theme"] = theme;
     return () => {
       document.documentElement.classList.remove("dark", "colorblind");
-      delete document.documentElement.dataset.theme;
+      delete document.documentElement.dataset["theme"];
     };
   }, [profile?.theme]);
 
@@ -837,7 +837,17 @@ export function AgendaWorkspace() {
           {agendaForm && (
             <form className="space-y-4" onSubmit={saveAgendaItem}>
               <div className="flex gap-2" role="group" aria-label="Tipo de elemento">
-                {([ ["task", "Tarea"], ["event", "Evento"] ] as const).map(([kind, label]) => <Button key={kind} type="button" variant={agendaForm.kind === kind ? "secondary" : "outline"} aria-pressed={agendaForm.kind === kind} onClick={() => setAgendaForm((current) => current ? { ...current, ...makeDefaultForm(kind), id: current.id, title: current.title, description: current.description, category: current.category, priority: current.priority, reminderAt: current.reminderAt } : current)}>{label}</Button>)}
+                {([ ["task", "Tarea"], ["event", "Evento"] ] as const).map(([kind, label]) => <Button key={kind} type="button" variant={agendaForm.kind === kind ? "secondary" : "outline"} aria-pressed={agendaForm.kind === kind} onClick={() => setAgendaForm((current) => {
+                  if (!current) return current;
+                  const defaults = makeDefaultForm(kind);
+                  return {
+                    ...current,
+                    kind,
+                    startsAt: kind === "event" ? current.startsAt || defaults.startsAt : "",
+                    endsAt: kind === "event" ? current.endsAt || defaults.endsAt : "",
+                    dueAt: kind === "task" ? current.dueAt : "",
+                  };
+                })}>{label}</Button>)}
               </div>
               <div className="space-y-2"><Label htmlFor="agenda-title">Título</Label><Input id="agenda-title" value={agendaForm.title} onChange={(event) => setAgendaForm((current) => current ? { ...current, title: event.target.value } : current)} required autoFocus /></div>
               <div className="space-y-2"><Label htmlFor="agenda-description">Notas</Label><textarea id="agenda-description" value={agendaForm.description} onChange={(event) => setAgendaForm((current) => current ? { ...current, description: event.target.value } : current)} rows={3} className="agenda-textarea w-full resize-y border border-input bg-background px-3 py-2 text-sm" /></div>
